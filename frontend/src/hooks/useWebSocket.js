@@ -15,6 +15,24 @@ export function useWebSocket(handlers = {}) {
   }, [handlers]);
 
   useEffect(() => {
+    if (import.meta.env.VITE_DEMO_MODE === "true") {
+      setStatus("demo");
+      let tick = 0;
+      const timer = window.setInterval(() => {
+        tick += 0.35;
+        const x = Number((Math.sin(tick * 0.7) * 1.4).toFixed(2));
+        const z = Number((Math.cos(tick * 0.5) * 1.1).toFixed(2));
+        handlersRef.current?.spatial_update?.({
+          position: { x, y: 1.1, z },
+          confidence: 0.84,
+          signal: 0.72,
+          motion: true,
+          demoSimulated: true,
+        });
+      }, 1200);
+      return () => window.clearInterval(timer);
+    }
+
     // Same-origin so the Vite proxy forwards /socket.io to the backend.
     const socket = io({
       path: "/socket.io",
